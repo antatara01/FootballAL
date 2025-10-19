@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كيف تصبح لاعب كرة قدم محترف</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c; /* Dark background */
+        }
+        .container-card {
+            background-color: #2d3748; /* Darker card background */
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.5);
+        }
+        .tab-button.active {
+            background-color: #4299e1;
+            color: white;
+            box-shadow: 0 4px 6px rgba(66, 153, 225, 0.3);
+        }
+        .tab-button {
+            transition: all 0.2s;
+        }
+        .rtl-input {
+            text-align: right;
+            direction: rtl;
+        }
+        .upload-box {
+            border: 2px dashed #4299e1;
+            background-color: #2d3748;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .upload-box:hover {
+            border-color: #63b3ed;
+            background-color: #4a5568;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex justify-center items-start">
+    <div id="appContainer" class="w-full max-w-6xl container-card rounded-xl p-6 sm:p-8 my-8 relative">
+        <div class="absolute top-4 right-4 text-xs font-semibold text-red-400 bg-gray-700 px-3 py-1 rounded-full shadow-md">
+            Created By samir-Q
+        </div>
+        <div class="flex items-center justify-center mb-4 border-b border-gray-700 pb-4">
+            <h1 class="text-4xl font-extrabold text-white text-center">
+                <i data-lucide="football" class="w-8 h-8 inline text-yellow-400 align-middle ml-3"></i>
+                كيف تصبح لاعب كرة قدم محترف
+                <i data-lucide="football" class="w-8 h-8 inline text-yellow-400 align-middle mr-3"></i>
+            </h1>
+        </div>
+        <p class="text-md text-gray-400 text-center mb-8">
+            قم بتحليل أداء اللاعبين بدقة عبر الفيديو باستخدام نموذج Gemini.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4 mb-8 p-3 bg-gray-700 rounded-xl">
+            <button id="tab-single-analysis" onclick="showTab('single-analysis')" class="tab-button active flex items-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+                <i data-lucide="video" class="w-5 h-5 ml-2"></i> تحليل الفيديو الفردي
+            </button>
+            <button id="tab-comparison" onclick="showTab('comparison')" class="tab-button flex items-center px-4 py-2 rounded-lg text-gray-300 hover:bg-gray-600 hover:text-white font-semibold">
+                <i data-lucide="scale" class="w-5 h-5 ml-2"></i> مقارنة الأداء (قريباً)
+            </button>
+            <button id="tab-reports" onclick="showTab('reports')" class="tab-button flex items-center px-4 py-2 rounded-lg text-gray-300 hover:bg-gray-600 hover:text-white font-semibold">
+                <i data-lucide="clipboard-list" class="w-5 h-5 ml-2"></i> التقارير والملخصات (قريباً)
+            </button>
+        </div>
+        <div id="single-analysis" class="tab-content">
+            <h2 class="text-2xl font-semibold text-white mb-4 border-b border-gray-600 pb-2">1. بيانات اللاعب الأساسية</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div>
+                    <label for="playerName" class="block text-sm font-medium text-gray-300 mb-1">اسم اللاعب:</label>
+                    <input type="text" id="playerName" class="rtl-input w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500" placeholder="">
+                </div>
+                <div>
+                    <label for="playerAge" class="block text-sm font-medium text-gray-300 mb-1">العمر:</label>
+                    <input type="number" id="playerAge" class="rtl-input w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500" placeholder="مثال: 25">
+                </div>
+                <div>
+                    <label for="playerPosition" class="block text-sm font-medium text-gray-300 mb-1">المركز (Position):</label>
+                    <input type="text" id="playerPosition" class="rtl-input w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500" placeholder="مثال: مهاجم / خط الوسط">
+                </div>
+            </div>
+            <h2 class="text-2xl font-semibold text-white mb-4 border-b border-gray-600 pb-2 flex items-center">
+                 <i data-lucide="star" class="w-5 h-5 ml-2 text-yellow-400"></i> 2. التقييم الأولي للأداء (من 10)
+            </h2>
+            <p class="text-sm text-gray-400 mb-4">أدخل تقييمك المبدئي لمهارات اللاعب. سيستخدم النموذج هذه العلامات كمعيار أولي للتحليل.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-8 text-center">
+                <div class="bg-gray-700 p-3 rounded-lg">
+                    <label for="playerRatingPassing" class="block text-sm font-medium text-gray-300 mb-1">التمرير</label>
+                    <input type="number" id="playerRatingPassing" min="1" max="10" class="rating-input w-full p-2 rounded-lg bg-gray-800 text-white font-bold text-xl focus:ring-blue-500 focus:border-blue-500" placeholder="5" value="">
+                </div>
+                 <div class="bg-gray-700 p-3 rounded-lg">
+                    <label for="playerRatingShooting" class="block text-sm font-medium text-gray-300 mb-1">التسديد</label>
+                    <input type="number" id="playerRatingShooting" min="1" max="10" class="rating-input w-full p-2 rounded-lg bg-gray-800 text-white font-bold text-xl focus:ring-blue-500 focus:border-blue-500" placeholder="5" value="">
+                </div>
+                 <div class="bg-gray-700 p-3 rounded-lg">
+                    <label for="playerRatingDribbling" class="block text-sm font-medium text-gray-300 mb-1">المراوغة</label>
+                    <input type="number" id="playerRatingDribbling" min="1" max="10" class="rating-input w-full p-2 rounded-lg bg-gray-800 text-white font-bold text-xl focus:ring-blue-500 focus:border-blue-500" placeholder="5" value="">
+                </div>
+                 <div class="bg-gray-700 p-3 rounded-lg">
+                    <label for="playerRatingMovement" class="block text-sm font-medium text-gray-300 mb-1">التحرك (بدون كرة)</label>
+                    <input type="number" id="playerRatingMovement" min="1" max="10" class="rating-input w-full p-2 rounded-lg bg-gray-800 text-white font-bold text-xl focus:ring-blue-500 focus:border-blue-500" placeholder="5" value="">
+                </div>
+                 <div class="bg-gray-700 p-3 rounded-lg">
+                    <label for="playerRatingPhysicality" class="block text-sm font-medium text-gray-300 mb-1">القدرة البدنية</label>
+                    <input type="number" id="playerRatingPhysicality" min="1" max="10" class="rating-input w-full p-2 rounded-lg bg-gray-800 text-white font-bold text-xl focus:ring-blue-500 focus:border-blue-500" placeholder="5" value="">
+                </div>
+                <div class="bg-gray-700 p-3 rounded-lg">
+                    <label for="playerRatingDefensive" class="block text-sm font-medium text-gray-300 mb-1">الواجب الدفاعي</label>
+                    <input type="number" id="playerRatingDefensive" min="1" max="10" class="rating-input w-full p-2 rounded-lg bg-gray-800 text-white font-bold text-xl focus:ring-blue-500 focus:border-blue-500" placeholder="5" value="">
+                </div>
+            </div>
+            
+            <h2 class="text-2xl font-semibold text-white mb-4 border-b border-gray-600 pb-2">3. تحميل الفيديو</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="p-4 bg-gray-800 rounded-xl border border-yellow-500/50">
+                    <label for="videoLink" class="block text-sm font-medium text-gray-300 mb-2 flex items-center">
+                        <i data-lucide="link" class="w-4 h-4 ml-2 text-yellow-400"></i> **الخيار الأول: رابط الفيديو (YouTube, Drive, etc.)**
+                    </label>
+                    <input type="url" id="videoLink" class="rtl-input w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:ring-yellow-500 focus:border-yellow-500" 
+                        placeholder="أدخل رابط الفيديو هنا" 
+                        oninput="handleVideoLinkInput(event)">
+                    <p class="text-xs text-gray-500 mt-2">يفضل استخدام رابط (Link) لتحليل أسرع.</p>
+                </div>
+
+                <div class="flex justify-center">
+                    <label for="videoFile" id="uploadLabel" class="upload-box w-full h-full min-h-[120px] flex flex-col justify-center items-center text-gray-400 rounded-lg">
+                        <div id="uploadPlaceholder" class="flex flex-col justify-center items-center text-gray-400">
+                            <svg class="w-10 h-10 mb-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            <span class="text-lg font-semibold">الخيار الثاني: اضغط هنا لرفع الملف مباشرة</span>
+                            <span class="text-xs text-gray-500 mt-1">يُفضل استخدام مقاطع قصيرة (ملفات) للحصول على نتائج أسرع</span>
+                        </div>
+                        <div id="fileDisplay" class="hidden text-center p-4">
+                            <p class="text-green-400 font-bold mb-2">تم تحميل الملف بنجاح:</p>
+                            <p id="fileNameText" class="text-sm text-white truncate max-w-xs mx-auto"></p>
+                            <button type="button" onclick="removeVideo(event)" class="mt-3 text-xs text-red-400 hover:text-red-300 transition duration-150 flex items-center mx-auto">
+                                <i data-lucide="x-circle" class="w-4 h-4 ml-1"></i> إزالة الملف
+                            </button>
+                        </div>
+                        <input type="file" id="videoFile" accept="video/*" class="hidden" onchange="handleVideoUpload(event)">
+                    </label>
+                </div>
+            </div>
+
+            <div id="analysisSection" class="hidden">
+                <div class="bg-black rounded-lg overflow-hidden mb-6">
+                    <video id="videoPlayer" class="w-full h-auto" controls></video>
+                </div>
+                <h2 class="text-2xl font-semibold text-white mb-4 border-b border-gray-600 pb-2">4. إعدادات التحليل</h2>
+                <div id="apiKeyInput" class="p-4 mb-4 bg-gray-800 rounded-xl border border-yellow-500/50">
+                    <label for="geminiApiKey" class="block text-sm font-medium text-gray-300 mb-1 flex items-center">
+                        <i data-lucide="key" class="w-4 h-4 ml-2 text-yellow-400"></i> مفتاح Gemini API (اختياري للتحليل الاحترافي):
+                    </label>
+                    <input type="text" id="geminiApiKey" class="rtl-input w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:ring-yellow-500 focus:border-yellow-500" placeholder="أدخل مفتاحك هنا لتفعيل التحليل الاحترافي">
+                </div>
+                <div id="analysisModeCard" class="p-4 mb-4 bg-gray-800 rounded-xl border border-blue-500/50 flex flex-col sm:flex-row items-start sm:items-center justify-between transition duration-300">
+                    <div class="flex items-center mb-2 sm:mb-0">
+                        <input type="checkbox" id="aiAnalysisToggle" checked class="w-5 h-5 text-blue-600 bg-gray-600 border-gray-500 rounded focus:ring-blue-500 cursor-pointer" onchange="updateAnalysisMode()">
+                        <label for="aiAnalysisToggle" class="mr-3 text-lg font-bold text-gray-300 cursor-pointer select-none">
+                            تفعيل التحليل الاحترافي بالذكاء الاصطناعي (Gemini AI):
+                        </label>
+                    </div>
+                    <span id="analysisModeText" class="font-extrabold text-xl text-green-400 flex items-center">
+                        <span class="text-white text-2xl mr-2">احترافي (+10$)</span> <i data-lucide="dollar-sign" class="w-5 h-5 text-green-400"></i>
+                    </span>
+                </div>
+                <div class="space-y-4">
+                    <textarea id="analysisPrompt" rows="4" class="rtl-input w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500" placeholder="صف الأداء الذي تريد تحليله (على سبيل المثال: 'حلل حركة أقدام اللاعب وموقعه الدفاعي خلال آخر 30 ثانية من هذا المقطع.')."></textarea>
+                    <button onclick="handlePaymentOrMock()" id="analyzeButton" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200">
+                        <i data-lucide="lock" class="w-5 h-5 ml-2 inline"></i> دفع 10$ وبدء التحليل الاحترافي
+                    </button>
+                </div>
+                <div class="mt-8 p-4 sm:p-6 bg-gray-700 rounded-xl border border-blue-500">
+                    <h3 class="text-xl font-semibold text-blue-400 mb-3 flex items-center">
+                        <i data-lucide="file-text" class="w-5 h-5 ml-2"></i> نتائج التقييم والتحليل
+                    </h3>
+                    <p id="resultText" class="text-gray-300 italic whitespace-pre-wrap">
+                        <strong class="text-red-400">تنبيه:</strong> التحليل التجريبي السريع جاهز! جرب تبديل خيار التحليل أعلاه.
+                    </p>
+                </div>
+                <div id="loadingIndicator" class="hidden text-center mt-4">
+                    <div class="animate-spin inline-block w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+                    <p class="text-blue-400 mt-2">جاري التحليل... قد يستغرق الأمر بعض الوقت لمعالجة الفيديو.</p>
+                </div>
+            </div>
+        </div>
+        <div id="comparison" class="tab-content hidden">
+             <div class="p-8 text-center bg-gray-700 rounded-xl">
+                <i data-lucide="scale" class="w-12 h-12 mx-auto text-blue-400 mb-4"></i>
+                <h2 class="text-3xl font-bold text-white mb-3">ميزة مقارنة الأداء (قريباً)</h2>
+                <p class="text-gray-400">ستسمح لك هذه الميزة برفع مقطعين فيديو للاعبين مختلفين أو لنفس اللاعب في فترات مختلفة، والحصول على تقرير مقارن مفصل يحدد نقاط القوة والضعف لكل أداء.</p>
+            </div>
+        </div>
+        <div id="reports" class="tab-content hidden">
+            <div class="p-8 text-center bg-gray-700 rounded-xl">
+                <i data-lucide="clipboard-list" class="w-12 h-12 mx-auto text-blue-400 mb-4"></i>
+                <h2 class="text-3xl font-bold text-white mb-3">ميزة التقارير والملخصات (قريباً)</h2>
+                <p class="text-gray-400">ستوفر هذه الميزة ملخصات ولوحات قيادة (Dashboards) لجميع التحليلات التي قمت بتنفيذها، مع إمكانية تصدير تقارير تدريبية شاملة.</p>
+            </div>
+        </div>
+        <div class="mt-12 pt-6 border-t border-gray-700">
+            <button onclick="toggleGuide()" class="flex justify-between items-center w-full text-lg font-semibold text-blue-400 hover:text-blue-300 transition duration-150 p-2 rounded-lg bg-gray-700">
+                <span>عرض دليل النشر والمشاركة</span>
+                <svg id="guideToggleIcon" class="w-5 h-5 transform rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <div id="deploymentGuide" class="guide-content text-gray-300 mt-4 p-4 bg-gray-800 rounded-lg hidden">
+                <h1 class="text-2xl font-bold text-white mb-4">دليل جعل مشروعك متاحاً للجمهور على الإنترنت</h1>
+                <p class="mb-4">يتضمن نشر المحتوى عبر الإنترنت استضافة ملفاتك على خادم يمكن للجمهور الوصول إليه. لمعظم المشاريع الحديثة، خاصة المواقع والتطبيقات البسيطة، لا تحتاج عادةً إلى خادم معقد ومكلف.</p>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Initialize Lucide Icons
+        window.onload = function() {
+            lucide.createIcons();
+            showTab('single-analysis');
+            updateAnalysisMode(); // Set initial state
+        }
+
+        // ************* Stripe Public Key Placeholder *************
+        // NOTE: Replace 'YOUR_STRIPE_PUBLIC_KEY' with your actual key for payment simulation.
+        const stripe = Stripe('YOUR_STRIPE_PUBLIC_KEY');
+        const modelName = 'gemini-2.5-flash-preview-05-20';
+        // *************************************************************
+
+        // Global variables to track video source
+        window.videoSource = null; // Can be 'file' or 'link'
+        window.uploadedVideoFile = null;
+
+        // --- SPA Navigation Logic ---
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active', 'bg-blue-600', 'hover:bg-blue-700', 'text-white');
+                button.classList.add('text-gray-300', 'hover:bg-gray-600', 'hover:text-white');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('active', 'bg-blue-600', 'hover:bg-blue-700', 'text-white');
+            document.getElementById(`tab-${tabId}`).classList.remove('text-gray-300', 'hover:bg-gray-600', 'hover:text-white');
+
+            lucide.createIcons();
+        }
+
+        // --- Guide Toggle ---
+        function toggleGuide() {
+            const guide = document.getElementById('deploymentGuide');
+            const icon = document.getElementById('guideToggleIcon');
+
+            guide.classList.toggle('hidden');
+
+            if (guide.classList.contains('hidden')) {
+                icon.classList.remove('rotate-180');
+                icon.classList.add('rotate-0');
+            } else {
+                icon.classList.remove('rotate-0');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        // --- UI Update for AI/Mock Mode ---
+        function updateAnalysisMode() {
+            const isAIEnabled = document.getElementById('aiAnalysisToggle').checked;
+            const modeTextSpan = document.getElementById('analysisModeText');
+            const analyzeButton = document.getElementById('analyzeButton');
+            const modeCard = document.getElementById('analysisModeCard');
+
+            if (isAIEnabled) {
+                // AI Mode (Payment required)
+                modeTextSpan.innerHTML = '<span class="text-white text-2xl mr-2">احترافي (+10$)</span> <i data-lucide="dollar-sign" class="w-5 h-5 text-green-400"></i>';
+                analyzeButton.innerHTML = '<i data-lucide="lock" class="w-5 h-5 ml-2 inline"></i> دفع 10$ وبدء التحليل الاحترافي';
+                analyzeButton.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                analyzeButton.classList.add('bg-green-600', 'hover:bg-green-700');
+                modeCard.classList.remove('border-red-500/50');
+                modeCard.classList.add('border-blue-500/50');
+                modeTextSpan.classList.add('text-green-400');
+                modeTextSpan.classList.remove('text-red-400');
+            } else {
+                // Mock Mode (Free and Fast)
+                modeTextSpan.innerHTML = '<span class="text-red-400 text-2xl mr-2">تجريبي (مجاني)</span> <i data-lucide="alert-triangle" class="w-5 h-5 text-red-400"></i>';
+                analyzeButton.innerHTML = '<i data-lucide="zap" class="w-5 h-5 ml-2 inline"></i> بدء التحليل التجريبي السريع (Mock)';
+                analyzeButton.classList.remove('bg-green-600', 'hover:bg-green-700');
+                analyzeButton.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                modeCard.classList.remove('border-blue-500/50');
+                modeCard.classList.add('border-red-500/50');
+                modeTextSpan.classList.remove('text-green-400');
+                modeTextSpan.classList.add('text-red-400');
+            }
+            lucide.createIcons();
+        }
+
+        // --- File Handling (Upload) ---
+        function handleVideoUpload(event) {
+            const file = event.target.files[0];
+            const videoPlayer = document.getElementById('videoPlayer');
+            const analysisSection = document.getElementById('analysisSection');
+            const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+            const fileDisplay = document.getElementById('fileDisplay');
+            const fileNameText = document.getElementById('fileNameText');
+            const resultText = document.getElementById('resultText');
+            
+            // If a file is uploaded, clear the link input and set source
+            document.getElementById('videoLink').value = ''; 
+            window.videoSource = null;
+            window.uploadedVideoFile = null;
+
+
+            if (file) {
+                const videoUrl = URL.createObjectURL(file);
+                videoPlayer.src = videoUrl;
+                fileNameText.innerText = file.name;
+
+                videoPlayer.classList.remove('hidden');
+                analysisSection.classList.remove('hidden');
+                
+                // Show file info and hide placeholder
+                uploadPlaceholder.classList.add('hidden');
+                fileDisplay.classList.remove('hidden');
+
+                resultText.innerText = 'تم تحميل الفيديو بنجاح. أدخل التقييم الأولي وصف الأداء في المربع أعلاه واضغط على زر التحليل.';
+                resultText.classList.remove('text-red-400');
+                resultText.classList.add('text-gray-300');
+
+                window.uploadedVideoFile = file;
+                window.videoSource = 'file'; // Track source is file
+            } else {
+                // Handle case where user cancels file selection
+                removeVideo();
+            }
+        }
+        
+        // --- Link Handling ---
+        function handleVideoLinkInput(event) {
+            const link = event.target.value.trim();
+            const videoPlayer = document.getElementById('videoPlayer');
+            const analysisSection = document.getElementById('analysisSection');
+            const resultText = document.getElementById('resultText');
+            
+            // Clear file input if link is entered
+            document.getElementById('videoFile').value = '';
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+            document.getElementById('fileDisplay').classList.add('hidden');
+            window.uploadedVideoFile = null;
+            window.videoSource = null;
+
+
+            if (link) {
+                // We cannot play external links directly due to CORS, but we set the source for simulation
+                videoPlayer.src = link; 
+                analysisSection.classList.remove('hidden');
+                videoPlayer.classList.remove('hidden');
+                
+                resultText.innerText = 'تم إدخال الرابط بنجاح. أدخل التقييم الأولي وصف الأداء واضغط على زر التحليل.';
+                resultText.classList.remove('text-red-400');
+                resultText.classList.add('text-gray-300');
+
+                window.videoSource = 'link'; // Track source is link
+            } else {
+                 // If link is cleared, hide the analysis section if no file is present
+                if(!window.uploadedVideoFile) {
+                    videoPlayer.src = '';
+                    analysisSection.classList.add('hidden');
+                }
+            }
+        }
+
+        // --- New Function: Remove Video (Clears both file and link inputs) ---
+        function removeVideo(event) {
+            if (event) event.stopPropagation();
+
+            const videoPlayer = document.getElementById('videoPlayer');
+            const analysisSection = document.getElementById('analysisSection');
+            const videoFile = document.getElementById('videoFile');
+            const videoLink = document.getElementById('videoLink');
+            const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+            const fileDisplay = document.getElementById('fileDisplay');
+            const resultText = document.getElementById('resultText');
+
+            // Clear all states
+            window.uploadedVideoFile = null;
+            window.videoSource = null;
+            videoFile.value = ''; 
+            videoLink.value = '';
+            videoPlayer.src = '';
+
+            // Hide sections and restore upload UI
+            analysisSection.classList.add('hidden');
+            uploadPlaceholder.classList.remove('hidden');
+            fileDisplay.classList.add('hidden');
+            
+            resultText.innerText = 'الرجاء إدخال رابط فيديو أو رفع ملف أولاً.';
+            resultText.classList.add('text-red-400');
+            resultText.classList.remove('text-gray-300');
+            
+            lucide.createIcons(); 
+        }
+
+        // The mock analysis function (kept from previous version)
+        function getMockAnalysis(playerName, playerPosition, initialRatings) {
+            const getRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+            
+            function getRandomUnique(arr, num) {
+                const shuffled = arr.sort(() => 0.5 - Math.random());
+                return shuffled.slice(0, num);
+            }
+
+            const feedbackPool = {
+                'Passing': {
+                    weaknesses: ["التمريرات الطويلة تفتقر للدقة وتصلح للاستقبال من الخصم.", "يأخذ وقتاً طويلاً لاتخاذ قرار التمرير، مما يبطئ الهجمة."],
+                    recommendations: ["تخصيص وقت لتدريبات التمرير لمسافات طويلة (Long Range Passing) وزيادة معدل الدقة.", "العمل على 'الرؤية قبل الاستلام' لتقليل وقت اتخاذ القرار (Scan before receiving)."],
+                },
+                'Shooting': {
+                    weaknesses: ["الفعالية أمام المرمى ضعيفة ونسبة التسديدات على المرمى متدنية.", "يفتقر للقوة اللازمة في التسديد من مسافة بعيدة."],
+                    recommendations: ["زيادة تدريبات الإنهاء (Finishing Drills) خاصة في مواقف المفاجأة.", "التركيز على تدريبات قوة التسديد والتحكم في زاوية القدم عند الاتصال بالكرة."],
+                },
+                'Dribbling': {
+                    weaknesses: ["المراوغة تصبح متوقعة بعد محاولة فاشلة أولى.", "يحتفظ بالكرة لفترات طويلة بشكل غير مبرر مما يعطي الخصم فرصة التمركز."],
+                    recommendations: ["تدريبات على التغيير السريع للاتجاه (Change of Pace/Direction) لكسر توقعات المدافعين.", "العمل على تحسين الرؤية والتمرير السريع بدلاً من المراوغة المفرطة."],
+                },
+                'Movement': {
+                    weaknesses: ["التمركز في الهجوم ضعيف، ولا يقدم خيارات للتمرير للاعب المستحوذ.", "لا يقوم بالتغطية العكسية بشكل سريع عند فقدان الكرة في منطقة الخصم."],
+                    recommendations: ["تدريبات تكتيكية على قراءة اللعب وتحسين الوعي المكاني في الثلث الأخير.", "التركيز على سرعة رد الفعل للتحول الدفاعي مباشرة بعد فقدان الكرة (Counter-Pressing)."],
+                },
+                'Physicality': {
+                    weaknesses: ["يفقد الالتحامات الثنائية بسهولة بسبب ضعف في ثبات الجسم.", "معدل اللياقة البدنية ينخفض بشكل ملحوظ في الدقائق الأخيرة من المباراة."],
+                    recommendations: ["برنامج تدريبي خاص لتعزيز القوة العضلية الأساسية وثبات الجسم (Core Strength).", "زيادة تدريبات التحمل واللياقة الهوائية للحفاظ على الأداء طوال المباراة."],
+                },
+                'Defensive': {
+                    weaknesses: ["يتسرع في محاولة افتكاك الكرة في منطقة الجزاء مما يؤدي لارتكاب أخطاء.", "لا يراقب اللاعب القادم من الخلف (Blind Side Run) مما يشكل خطراً."],
+                    recommendations: ["تمارين لتحسين التوقيت الصحيح للتدخل (Timing of Tackle) والتحلي بالصبر.", "تدريبات مكثفة على وعي الموقف (Situational Awareness) وتغطية المساحات."],
+                },
+            };
+            
+            const ratingKeys = ['Passing', 'Shooting', 'Dribbling', 'Movement', 'Physicality', 'Defensive'];
+            const weaknessAreas = getRandomUnique(ratingKeys, Math.floor(Math.random() * 2) + 2); 
+            
+            let allWeaknesses = [];
+            let allRecommendations = [];
+            let adjustedRatings = {};
+
+            ratingKeys.forEach(key => {
+                const initialValue = parseInt(initialRatings[key.toLowerCase()]) || 5;
+                let rating;
+
+                if (weaknessAreas.includes(key)) {
+                    rating = Math.floor(Math.random() * 4) + 2; 
+
+                    const wPool = feedbackPool[key].weaknesses;
+                    const rPool = feedbackPool[key].recommendations;
+
+                    const w1 = getRandom(wPool);
+                    let w2 = getRandom(wPool);
+                    while (w2 === w1) w2 = getRandom(wPool); 
+
+                    const r1 = getRandom(rPool);
+                    let r2 = getRandom(rPool);
+                    while (r2 === r1) r2 = getRandom(rPool); 
+
+                    allWeaknesses.push(`- **${key}** (ضعف): ${w1}`);
+                    allWeaknesses.push(`- **${key}** (ضعف): ${w2}`);
+                    allRecommendations.push(`- **${key}** (تحسين): ${r1}`);
+                    allRecommendations.push(`- **${key}** (تحسين): ${r2}`);
+                    
+                } else {
+                    rating = Math.floor(Math.random() * 5) + 6; 
+                }
+                
+                rating = Math.max(1, Math.min(10, rating));
+                adjustedRatings[key.toLowerCase()] = rating;
+            });
+            
+            const role = playerPosition || 'مركز غير محدد';
+            let specificInsight = "";
+            
+            if (role.includes('مهاجم') || role.includes('Forward') || role.includes('Striker') || role.includes('هجوم')) {
+                 specificInsight = "يظهر نزعة هجومية قوية، لكن يجب تحسين المشاركة في البناء الهجومي من منتصف الملعب.";
+            } else if (role.includes('وسط') || role.includes('Midfielder') || role.includes('Center')) {
+                 specificInsight = "يتمتع بوعي تكتيكي جيد في وسط الملعب، لكن عليه زيادة الضغط على حامل الكرة في مناطق الخصم.";
+            } else if (role.includes('مدافع') || role.includes('Defender') || role.includes('دفاع')) {
+                 specificInsight = "يظهر قيادة دفاعية ممتازة، لكن يجب العمل على سرعة نقل الكرة من الدفاع إلى الهجوم.";
+            } else {
+                 specificInsight = "أداء واعد بشكل عام، لكن هناك حاجة لتحديد مركزه بدقة لتطوير مهارات محددة.";
+            }
+            
+            const weaknessesFormatted = allWeaknesses.join('\n');
+            const recommendationsFormatted = allRecommendations.join('\n');
+            
+            return `**تقرير التحليل التجريبي السريع**
+هذا التحليل الأولي تم إنشاؤه محلياً وبشكل عشوائي لتقديم تنوع في التقييمات.
+
+---
+**الملخص العام للاعب ${playerName || 'اللاعب'} (المركز: ${role})**:
+* ${specificInsight}
+
+**نقاط الضعف المحددة في الأداء:**
+${weaknessesFormatted}
+
+**التوصيات المقترحة لتحسين الأداء:**
+${recommendationsFormatted}
+
+---
+**التقييمات المعدلة بناءً على الأداء (من 10):**
+* **التمرير:** ${adjustedRatings['passing'] || '5'}/10
+* **التسديد:** ${adjustedRatings['shooting'] || '5'}/10
+* **المراوغة:** ${adjustedRatings['dribbling'] || '5'}/10
+* **التحرك (بدون كرة):** ${adjustedRatings['movement'] || '5'}/10
+* **القدرة البدنية:** ${adjustedRatings['physicality'] || '5'}/10
+* **الواجب الدفاعي:** ${adjustedRatings['defensive'] || '5'}/10
+`;
+        }
+
+
+        /**
+         * Main function to handle the button click: either initiates payment/API call or runs mock analysis.
+         */
+        function handlePaymentOrMock() {
+            const isAIEnabled = document.getElementById('aiAnalysisToggle').checked;
+            const apiKey = document.getElementById('geminiApiKey').value.trim();
+            const resultText = document.getElementById('resultText');
+            const videoLink = document.getElementById('videoLink').value.trim();
+
+            if (!window.uploadedVideoFile && videoLink === "") {
+                resultText.innerText = 'الرجاء إما إدخال رابط فيديو أو رفع ملف للمتابعة.';
+                resultText.classList.add('text-red-400');
+                resultText.classList.remove('text-gray-300');
+                return;
+            }
+            
+            // Set video source based on priority: Link first, then File
+            if(videoLink !== "") {
+                window.videoSource = 'link';
+                // Only show analysis section if a link is present or a file is uploaded
+                document.getElementById('analysisSection').classList.remove('hidden');
+            } else if (window.uploadedVideoFile) {
+                window.videoSource = 'file';
+                document.getElementById('analysisSection').classList.remove('hidden');
+            } else {
+                 // Should not happen if the first check passed, but for safety:
+                resultText.innerText = 'يرجى تحديد مصدر الفيديو للمتابعة.';
+                resultText.classList.add('text-red-400');
+                return;
+            }
+
+
+            if (isAIEnabled) {
+                // Professional Mode - Check Key, then Initiate Payment
+                if (apiKey === "") {
+                    resultText.innerText = 'خطأ: يجب إدخال مفتاح Gemini API للمضي قدمًا في التحليل الاحترافي المدفوع.';
+                    resultText.classList.add('text-red-400');
+                    return;
+                }
+                initiateStripeCheckout(apiKey); // Pass key to simulation
+            } else {
+                // Mock Mode - Run local analysis
+                runAnalysis(false);
+            }
+        }
+
+        /**
+         * Function to simulate Stripe Checkout initiation.
+         */
+        function initiateStripeCheckout(apiKey) {
+             const resultText = document.getElementById('resultText');
+             // ... [Stripe simulation code remains the same] ...
+             
+             // For the purpose of this demonstration, we simulate success and run the analysis.
+             document.getElementById('analyzeButton').disabled = true;
+             document.getElementById('loadingIndicator').classList.remove('hidden');
+
+            resultText.innerText = `
+            **محاكاة الدفع:** جاري محاولة الدفع لخدمة التحليل الاحترافي...
+            `;
+            resultText.classList.remove('text-red-400');
+            resultText.classList.add('text-gray-300');
+
+            setTimeout(() => {
+                if (confirm("هل تم تأكيد الدفع بنجاح؟ (محاكاة)")) {
+                    runAnalysis(true, apiKey); // Run the actual analysis after simulated payment
+                } else {
+                    // This handles payment cancellation
+                    resultText.innerText = 'تم إلغاء عملية الدفع.';
+                    resultText.classList.add('text-red-400');
+                    resultText.classList.remove('text-gray-300');
+                    document.getElementById('loadingIndicator').classList.add('hidden');
+                    document.getElementById('analyzeButton').disabled = false;
+                }
+            }, 1000); 
+
+        }
+
+        // 🛑 الدالة المُحدثة لحل مشكلة الحلقة اللانهائية وخطأ الـ undefined
+        async function runAnalysis(isPaid = false, apiKey = "") {
+            const isAIEnabled = document.getElementById('aiAnalysisToggle').checked;
+            const prompt = document.getElementById('analysisPrompt').value.trim();
+            const playerName = document.getElementById('playerName').value.trim();
+            const playerPosition = document.getElementById('playerPosition').value.trim();
+            const playerAge = document.getElementById('playerAge').value.trim(); 
+            const videoLink = document.getElementById('videoLink').value.trim();
+
+            const initialRatings = {
+                passing: document.getElementById('playerRatingPassing').value || '',
+                shooting: document.getElementById('playerRatingShooting').value || '',
+                dribbling: document.getElementById('playerRatingDribbling').value || '',
+                movement: document.getElementById('playerRatingMovement').value || '',
+                physicality: document.getElementById('playerRatingPhysicality').value || '',
+                defensive: document.getElementById('playerRatingDefensive').value || ''
+            };
+            
+            // Determine source text for the report
+            const sourceText = window.videoSource === 'link' ? `الرابط: ${videoLink}` : `الملف: ${window.uploadedVideoFile ? window.uploadedVideoFile.name : 'لم يتم الرفع'}`;
+
+            // UI Elements
+            const resultText = document.getElementById('resultText');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const analyzeButton = document.getElementById('analyzeButton');
+
+            resultText.classList.remove('text-red-400');
+            resultText.classList.add('text-gray-300');
+
+            if (prompt === "") {
+                resultText.innerText = 'الرجاء إدخال وصف أو سؤال حول الأداء.';
+                resultText.classList.add('text-red-400');
+                resultText.classList.remove('text-gray-300');
+                analyzeButton.disabled = false;
+                loadingIndicator.classList.add('hidden');
+                return;
+            }
+            
+            // 💡 تفعيل حالة التحميل
+            analyzeButton.disabled = true;
+            loadingIndicator.classList.remove('hidden');
+            resultText.innerText = 'جاري التحليل...';
+
+            try {
+                // --- LOGIC SPLIT: MOCK ANALYSIS (FREE VERSION) ---
+                if (!isAIEnabled || !isPaid) {
+                    await new Promise(resolve => setTimeout(resolve, 500)); 
+
+                    resultText.innerText = getMockAnalysis(playerName, playerPosition, initialRatings);
+                    resultText.innerText += `\n--- \n**ملاحظة التحليل التجريبي:** تم استخدام ${sourceText} كمصدر للفيديو.`;
+                    return; // EXIT early for MOCK analysis
+                }
+
+                // --- LOGIC SPLIT: AI ANALYSIS (PAID VERSION) ---
+
+                if (playerPosition === "") {
+                    throw new Error('للحصول على تحليل احترافي ودقيق، يرجى إدخال مركز اللاعب (Position).');
+                }
+
+                const playerDetails = `تفاصيل اللاعب:- الاسم: ${playerName || 'غير محدد'}- العمر: ${playerAge || 'غير محدد'}- المركز: ${playerPosition || 'غير محدد'}`;
+                
+                // Simulate the long video processing time (e.g., 3 seconds)
+                await new Promise(resolve => setTimeout(resolve, 3000));
+                
+                resultText.innerText = `
+                    **✅ محاكاة التحليل الاحترافي اكتملت!**
+                    
+                    وظيفة التحليل الاحترافي (نداء API) تمت محاكاتها. هذا هو مكان ظهور نتيجة تحليل الفيديو الطويل.
+                    
+                    **البيانات الجاهزة للإرسال:**
+                    
+                    ${playerDetails}
+                    
+                    - تقييمك الأولي: (راجع القسم 2)
+                    - وصف التحليل: ${prompt}
+                    - مصدر الفيديو: ${sourceText}
+                    - حالة الدفع: تم التأكيد.
+                `;
+
+            } catch (error) {
+                // Catch any errors (like missing position) and display them
+                resultText.innerText = `خطأ في التحليل: ${error.message || 'حدث خطأ غير متوقع أثناء المعالجة.'}`;
+                resultText.classList.add('text-red-400');
+                resultText.classList.remove('text-gray-300');
+            } finally {
+                // 💡 This ensures the loading indicator is hidden and the button is re-enabled in all cases
+                loadingIndicator.classList.add('hidden');
+                analyzeButton.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
